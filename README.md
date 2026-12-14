@@ -52,6 +52,15 @@ docker pull ghcr.io/cloud-9502/hello@sha256:<digest>
 git tag v1.2.3 && git push origin v1.2.3
 ```
 
+## 首次发布要做一次可见性设置
+
+新建的包默认是 **private**，即使是 public 仓库也一样，需要手动改一次：
+
+`https://github.com/orgs/cloud-9502/packages/container/<镜像名>/settings`
+→ 页面底部 **Danger Zone** → Change visibility → Public
+
+改完之后任何人（包括 CI、外部机器，无需登录）都能 `docker pull`。同一个镜像只需要做一次。
+
 ## 注意事项
 
 - 镜像名必须全小写，与目录名保持一致
