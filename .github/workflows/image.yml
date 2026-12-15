@@ -18,7 +18,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 新增镜像：在 images/ 下建目录 + 这里加一行名字
+        # 只放小镜像（< 1GB）：在 images/ 下建目录 + 这里加一行名字
+        # 20GB+ 大镜像不要放这里（runner 磁盘/时长/带宽都不够），按 README 本机手动推送
         image: [hello]
 
     steps:
