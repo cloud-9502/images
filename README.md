@@ -55,6 +55,8 @@ docker pull ghcr.io/cloud-9502/hello@sha256:<digest>
 | 镜像 | 目录 | 说明 |
 |---|---|---|
 | `hello` | `images/hello` | 流水线自检用 |
+| `deepseek-v4.1-flash-lora-sft-csa2-ascend-fused` | 手动发布（26GB，内部基础镜像） | CSA2 0.1.5；tag `0.1.5-ubuntu22.04-x86_64-ms-swift10501-megatron-core0.19.0-ascend-a2-20261106`；含 8 算子优化、Indexer Top-K、32/64 卡脚本和 run 包；因体积和内部基础镜像不经过 CI 构建 |
+
 
 ## 新增一个镜像
 
@@ -102,3 +104,4 @@ GitHub 新建的容器包默认是 **private**，即使是 public 仓库也一�
 - 镜像名必须全小写，与目录名保持一致
 - CI 推送用 `GITHUB_TOKEN`，不需要个人 token；只有本机手动 `docker push` 才需要自己的 PAT（`write:packages`）
 - 公开镜像的所有层任何人都能下载，不要往镜像里放密钥、证书、内网地址
+- 例外说明：`deepseek-v4.1-flash-lora-sft-csa2-ascend-fused` 当前为 26GB 且依赖内部基础镜像，按 README 的手动推送路径发布，不加入 CI matrix。
