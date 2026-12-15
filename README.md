@@ -10,16 +10,45 @@ ghcr.io/cloud-9502/<镜像名>:<tag>
 
 ## 拉取
 
+公共包匿名即可拉取，**不需要登录**，也不需要 `docker login`：
+
 ```bash
 docker pull ghcr.io/cloud-9502/hello:latest
 docker run --rm ghcr.io/cloud-9502/hello:latest
 ```
 
-生产环境建议锁定 digest：
+tag 含义：
+
+| tag | 含义 |
+|---|---|
+| `1.2.3`（语义化版本） | push `v1.2.3` 标签时构建 |
+| `latest` | 最近一次正式版本标签的构建（仅正式 semver 标签会产生，预发布如 `v1.2.3-beta.1` 不会更新 latest） |
+| `main` | 最近一次 push 到 `main` 的构建 |
+| `sha-<短commit>` | 每次构建对应的具体 commit（main 与标签构建都会产生） |
+
+生产环境建议锁定 digest（不受 tag 被覆盖影响）：
 
 ```bash
 docker pull ghcr.io/cloud-9502/hello@sha256:<digest>
 ```
+
+## 推送
+
+日常不需要任何人手动推镜像。对 `images` 仓库有写权限的成员把改动推到 `main` 或 push `v*` 标签，workflow 自动用 `GITHUB_TOKEN` 构建并推送。**成员不需要个人 Packages token，也不需要在本机 `docker login`。**
+
+只有绕过 CI 从本机手动推送时才需要：
+
+1. 自己是 `cloud-9502` 组织成员，且对 `images` 仓库有 Write 权限
+2. 生成 classic PAT，勾选 `write:packages`
+3. 登录并推送：
+
+   ```bash
+   echo <你的PAT> | docker login ghcr.io -u <你的GitHub用户名> --password-stdin
+   docker tag myapp:local ghcr.io/cloud-9502/myapp:v1.0.0
+   docker push ghcr.io/cloud-9502/myapp:v1.0.0
+   ```
+
+镜像名全小写，必须与仓库/组织对应。
 
 ## 当前镜像
 
@@ -37,20 +66,24 @@ docker pull ghcr.io/cloud-9502/hello@sha256:<digest>
    ```
 
 3. 提交到 `main`
+4. 首次推送后确认包是 Public（见下文“可见性”）
 
 ## 触发与打 tag
 
-| 动作 | 产生的 tag |
-|---|---|
-| push 到 `main` | `main`、`sha-<短commit>` |
-| push `v1.2.3` 标签 | `1.2.3` |
-| 手动 Run workflow | 同上按分支规则 |
+| 动作 | 产生的 tag | 是否推送 |
+|---|---|---|
+| push 到 `main` | `main`、`sha-<短commit>` | 是 |
+| push `v1.2.3` 标签 | `1.2.3`、`latest`、`sha-<短commit>` | 是 |
+| 手动 Run workflow | 所选分支名（如 `main`）、`sha-<短commit>` | 是 |
+| 开 PR 到 `main` | —（仅构建校验） | 否 |
 
 发版：
 
 ```bash
 git tag v1.2.3 && git push origin v1.2.3
 ```
+
+注意：tag 是仓库级的，matrix 里**所有镜像会同时得到同一个版本号**。改 matrix 或新增/删除镜像也请按同样的版本号发布。需要单个镜像独立发版时再调整 workflow。
 
 ## 首次发布要做一次可见性设置
 
@@ -67,5 +100,5 @@ GitHub 新建的容器包默认是 **private**，即使是 public 仓库也一�
 ## 注意事项
 
 - 镜像名必须全小写，与目录名保持一致
-- 所有推送走 CI 的 `GITHUB_TOKEN`，不需要个人 token
+- CI 推送用 `GITHUB_TOKEN`，不需要个人 token；只有本机手动 `docker push` 才需要自己的 PAT（`write:packages`）
 - 公开镜像的所有层任何人都能下载，不要往镜像里放密钥、证书、内网地址
